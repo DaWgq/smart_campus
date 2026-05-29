@@ -1,0 +1,394 @@
+import React, { useState } from 'react';
+import {
+Bell,
+Users,
+UserCheck,
+BookOpen,
+FileText,
+Home,
+Grid,
+MessageSquare,
+User,
+GraduationCap,
+Building,
+CalendarDays,
+ChevronRight,
+Settings,
+UserCog,
+Shield,
+List,
+IdCard,
+Briefcase,
+Layers,
+Library,
+CheckSquare,
+LineChart,
+Edit,
+Search,
+ClipboardCheck,
+PieChart,
+Clock,
+Send,
+CheckCircle,
+Terminal,
+History
+} from 'lucide-react';
+
+// --- Mock Data (基于原图) ---
+const stats = [
+{ id: 1, label: '学生总数', value: '301', icon: Users, color: 'text-blue-500', bgColor: 'bg-blue-50' },
+{ id: 2, label: '教师总数', value: '20', icon: UserCheck, color: 'text-green-500', bgColor: 'bg-green-50' },
+{ id: 3, label: '班级总数', value: '11', icon: Building, color: 'text-purple-500', bgColor: 'bg-purple-50' },
+{ id: 4, label: '开设课程', value: '12', icon: BookOpen, color: 'text-orange-500', bgColor: 'bg-orange-50' },
+];
+
+const quickLinks = [
+{ id: 1, label: '学生管理', icon: Users, color: 'bg-blue-500' },
+{ id: 2, label: '教师管理', icon: UserCheck, color: 'bg-emerald-500' },
+{ id: 3, label: '班级管理', icon: Building, color: 'bg-purple-500' },
+{ id: 4, label: '成绩管理', icon: FileText, color: 'bg-rose-500' },
+{ id: 5, label: '课程管理', icon: BookOpen, color: 'bg-amber-500' },
+{ id: 6, label: '考勤管理', icon: CalendarDays, color: 'bg-cyan-500' },
+{ id: 7, label: '学籍信息', icon: GraduationCap, color: 'bg-indigo-500' },
+{ id: 8, label: '全部应用', icon: Grid, color: 'bg-gray-300' },
+];
+
+const announcements = [
+{ id: 1, title: '测试公告标题1', dept: '教务处', time: '05-25 18:03', isNew: true },
+{ id: 2, title: '测试公告标题2', dept: '教务处', time: '05-25 18:03', isNew: false },
+{ id: 3, title: '测试公告标题3', dept: '教务处', time: '05-25 18:03', isNew: false },
+];
+
+const classDistribution = [
+{ className: '一班', count: 32, max: 40 },
+{ className: '二班', count: 35, max: 40 },
+{ className: '三班', count: 28, max: 40 },
+{ className: '四班', count: 30, max: 40 },
+{ className: '五班', count: 31, max: 40 },
+];
+
+// --- 新增应用模块完整数据 ---
+const appModules = [
+{
+category: '系统管理',
+icon: Settings,
+color: 'text-gray-500',
+items: [
+{ name: '用户管理', icon: UserCog, bgColor: 'bg-gray-100', color: 'text-gray-600' },
+{ name: '角色管理', icon: Shield, bgColor: 'bg-gray-100', color: 'text-gray-600' },
+{ name: '菜单管理', icon: List, bgColor: 'bg-gray-100', color: 'text-gray-600' },
+]
+},
+{
+category: '学生管理',
+icon: GraduationCap,
+color: 'text-blue-500',
+items: [
+{ name: '学生列表', icon: Users, bgColor: 'bg-blue-50', color: 'text-blue-600' },
+{ name: '学籍信息', icon: IdCard, bgColor: 'bg-blue-50', color: 'text-blue-600' },
+]
+},
+{
+category: '教师管理',
+icon: Briefcase,
+color: 'text-emerald-500',
+items: [
+{ name: '教师列表', icon: UserCheck, bgColor: 'bg-emerald-50', color: 'text-emerald-600' },
+]
+},
+{
+category: '班级管理',
+icon: Building,
+color: 'text-purple-500',
+items: [
+{ name: '班级列表', icon: Layers, bgColor: 'bg-purple-50', color: 'text-purple-600' },
+]
+},
+{
+category: '课程管理',
+icon: BookOpen,
+color: 'text-amber-500',
+items: [
+{ name: '课程列表', icon: Library, bgColor: 'bg-amber-50', color: 'text-amber-600' },
+{ name: '选课管理', icon: CheckSquare, bgColor: 'bg-amber-50', color: 'text-amber-600' },
+]
+},
+{
+category: '成绩管理',
+icon: LineChart,
+color: 'text-rose-500',
+items: [
+{ name: '成绩录入', icon: Edit, bgColor: 'bg-rose-50', color: 'text-rose-600' },
+{ name: '成绩查询', icon: Search, bgColor: 'bg-rose-50', color: 'text-rose-600' },
+]
+},
+{
+category: '考勤管理',
+icon: CalendarDays,
+color: 'text-cyan-500',
+items: [
+{ name: '考勤登记', icon: ClipboardCheck, bgColor: 'bg-cyan-50', color: 'text-cyan-600' },
+{ name: '考勤统计', icon: PieChart, bgColor: 'bg-cyan-50', color: 'text-cyan-600' },
+]
+},
+{
+category: '请假管理',
+icon: Clock,
+color: 'text-orange-500',
+items: [
+{ name: '请假申请', icon: Send, bgColor: 'bg-orange-50', color: 'text-orange-600' },
+{ name: '请假审核', icon: CheckCircle, bgColor: 'bg-orange-50', color: 'text-orange-600' },
+]
+},
+{
+category: '通知公告',
+icon: Bell,
+color: 'text-indigo-500',
+items: [
+{ name: '公告列表', icon: MessageSquare, bgColor: 'bg-indigo-50', color: 'text-indigo-600' },
+]
+},
+{
+category: '系统日志',
+icon: Terminal,
+color: 'text-slate-500',
+items: [
+{ name: '操作日志', icon: History, bgColor: 'bg-slate-50', color: 'text-slate-600' },
+]
+}
+];
+
+export default function MobileDashboard() {
+const [activeTab, setActiveTab] = useState('home');
+
+return (
+<div className="flex items-center justify-center min-h-screen bg-gray-200 p-4 font-sans">
+    {/* 模拟手机外壳 */}
+    <div className="relative w-full max-w-[390px] h-[844px] bg-gray-50 rounded-[3rem] shadow-2xl border-[8px] border-gray-900 overflow-hidden flex flex-col">
+
+        {/* 顶部状态栏占位 */}
+        <div className="h-7 w-full bg-white flex justify-center items-end pb-1 absolute top-0 z-50">
+            <div className="w-1/3 h-5 bg-gray-900 rounded-b-3xl"></div> {/* 模拟刘海/灵动岛 */}
+        </div>
+
+        {/* 主体内容区域 (可滚动) */}
+        <div className="flex-1 overflow-y-auto pt-8 pb-20 scrollbar-hide">
+
+            {/* Header */}
+            <div className="px-5 py-4 bg-white flex justify-between items-center sticky top-0 z-40 shadow-sm">
+                <div>
+                    <h1 className="text-xl font-bold text-gray-800">智校管系统</h1>
+                    <p className="text-xs text-gray-500 mt-1">你好，系统管理员</p>
+                </div>
+                <button className="relative p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition">
+                    <Bell size={20} className="text-gray-700" />
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </div>
+
+            {activeTab === 'home' ? (
+            <div className="px-4 py-4 space-y-6">
+
+                {/* 数据统计网格 (2x2) */}
+                <div className="grid grid-cols-2 gap-3">
+                    {stats.map((stat) => (
+                    <div key={stat.id} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p className="text-xs text-gray-500 mb-1">{stat.label}</p>
+                            <h3 className="text-2xl font-bold text-gray-800">{stat.value}</h3>
+                        </div>
+                        <div className={`p-2.5 rounded-xl ${stat.bgColor}`}>
+                            <stat.icon size={22} className={stat.color} />
+                        </div>
+                    </div>
+                    ))}
+                </div>
+
+                {/* 快捷应用金刚区 */}
+                <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="grid grid-cols-4 gap-y-5 gap-x-2">
+                        {quickLinks.map((link) => (
+                        <div key={link.id} className="flex flex-col items-center justify-center gap-2 cursor-pointer">
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm ${link.color}`}>
+                                <link.icon size={20} />
+                            </div>
+                            <span className="text-[11px] text-gray-700 font-medium">{link.label}</span>
+                        </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* 性别分布 (简化的环形图) */}
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 className="text-sm font-bold text-gray-800 mb-4">学生性别分布</h3>
+                    <div className="flex items-center justify-around">
+                        {/* SVG Donut Chart */}
+                        <div className="relative w-32 h-32">
+                            <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
+                                {/* Female Path (Pink) */}
+                                <path
+                                        className="text-pink-400"
+                                        strokeDasharray="100, 100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="5"
+                                />
+                                {/* Male Path (Blue) - approx 50% */}
+                                <path
+                                        className="text-blue-500"
+                                        strokeDasharray="50, 100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="6"
+                                />
+                            </svg>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-xs text-gray-500">总计</span>
+                                <span className="text-lg font-bold text-gray-800">301</span>
+                            </div>
+                        </div>
+                        {/* Legend */}
+                        <div className="flex flex-col gap-3">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-sm bg-blue-500"></div>
+                                <div className="text-sm">
+                                    <span className="text-gray-600 mr-2">男</span>
+                                    <span className="font-bold">50.17%</span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-sm bg-pink-400"></div>
+                                <div className="text-sm">
+                                    <span className="text-gray-600 mr-2">女</span>
+                                    <span className="font-bold">49.83%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 班级学生分布 (横向柱状图转换为进度条样式) */}
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-sm font-bold text-gray-800">班级学生分布</h3>
+                        <span className="text-xs text-blue-500 cursor-pointer">查看更多</span>
+                    </div>
+                    <div className="space-y-4">
+                        {classDistribution.map((cls, idx) => (
+                        <div key={idx} className="flex items-center gap-3">
+                            <span className="text-xs text-gray-600 w-8">{cls.className}</span>
+                            <div className="flex-1 h-3.5 bg-blue-50 rounded-full overflow-hidden">
+                                <div
+                                        className="h-full bg-blue-500 rounded-full"
+                                        style={{ width: `${(cls.count / cls.max) * 100}%` }}
+                                ></div>
+                        </div>
+                        <span className="text-xs font-medium text-gray-700 w-6 text-right">{cls.count}</span>
+                    </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* 最新公告 */}
+            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-sm font-bold text-gray-800">最新公告</h3>
+                    <span className="text-xs text-blue-500 flex items-center cursor-pointer">
+                    查看全部 <ChevronRight size={14} />
+                  </span>
+                </div>
+                <div className="space-y-4">
+                    {announcements.map((item) => (
+                    <div key={item.id} className="flex gap-3 items-start border-b border-gray-50 pb-3 last:border-0 last:pb-0">
+                        <div className="mt-1">
+                            <div className={`w-2 h-2 rounded-full ${item.isNew ? 'bg-red-500' : 'bg-blue-400'}`}></div>
+                    </div>
+                    <div className="flex-1">
+                        <h4 className="text-sm text-gray-800 font-medium mb-1 line-clamp-1">{item.title}</h4>
+                        <div className="flex text-xs text-gray-500 gap-2">
+                            <span>{item.dept}</span>
+                            <span>·</span>
+                            <span>{item.time}</span>
+                        </div>
+                    </div>
+                </div>
+                ))}
+            </div>
+        </div>
+
+    </div>
+    ) : activeTab === 'apps' ? (
+    <div className="px-4 py-4 space-y-4">
+        {/* 应用分类列表 */}
+        {appModules.map((module, idx) => (
+        <div key={idx} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-2 mb-4">
+                <module.icon size={18} className={module.color} />
+                <h3 className="text-sm font-bold text-gray-800">{module.category}</h3>
+            </div>
+            <div className="grid grid-cols-4 gap-y-4 gap-x-2">
+                {module.items.map((item, itemIdx) => (
+                <div key={itemIdx} className="flex flex-col items-center justify-start gap-2 cursor-pointer group">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-active:scale-95 ${item.bgColor} ${item.color}`}>
+                        <item.icon size={20} strokeWidth={2} />
+                    </div>
+                    <span className="text-[11px] text-gray-700 font-medium text-center">{item.name}</span>
+                </div>
+                ))}
+            </div>
+        </div>
+        ))}
+    </div>
+    ) : (
+    <div className="flex items-center justify-center h-full flex-col text-gray-400 gap-3">
+        <Grid size={40} className="opacity-20" />
+        <p>页面开发中...</p>
+    </div>
+    )}
+</div>
+
+{/* 底部导航栏 */}
+<div className="absolute bottom-0 w-full bg-white border-t border-gray-100 pb-safe pt-2 px-6 flex justify-between items-center h-16 z-50 rounded-b-3xl">
+    <NavButton
+            icon={Home} label="首页"
+            isActive={activeTab === 'home'}
+    onClick={() => setActiveTab('home')}
+    />
+    <NavButton
+            icon={Grid} label="应用"
+            isActive={activeTab === 'apps'}
+    onClick={() => setActiveTab('apps')}
+    />
+    <NavButton
+            icon={MessageSquare} label="消息"
+            isActive={activeTab === 'messages'}
+    onClick={() => setActiveTab('messages')}
+    />
+    <NavButton
+            icon={User} label="我的"
+            isActive={activeTab === 'profile'}
+    onClick={() => setActiveTab('profile')}
+    />
+</div>
+
+</div>
+</div>
+);
+}
+
+// 底部导航栏按钮组件
+function NavButton({ icon: Icon, label, isActive, onClick }) {
+return (
+<button
+        onClick={onClick}
+        className={`flex flex-col items-center justify-center w-12 gap-1 transition-colors ${
+        isActive ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'
+}`}
+>
+<Icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+<span className="text-[10px] font-medium">{label}</span>
+</button>
+);
+}

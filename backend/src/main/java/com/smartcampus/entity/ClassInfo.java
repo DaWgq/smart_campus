@@ -1,0 +1,25 @@
+package com.smartcampus.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+@TableName("class_info")
+public class ClassInfo {
+    @TableId(type = IdType.AUTO)
+    private Long id;
+    private String className;
+    private String classCode;
+    private String grade;
+    private String department;
+    private String major;
+    private Integer studentCount;
+    private Long teacherId;
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+    @TableLogic
+    private Integer deleted;
+}

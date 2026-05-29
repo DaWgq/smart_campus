@@ -1,0 +1,514 @@
+import React, { useState } from 'react';
+import {
+LayoutDashboard,
+Settings,
+Users,
+UserCheck,
+BookOpen,
+GraduationCap,
+Clock,
+Calendar,
+Bell,
+FileText,
+ChevronDown,
+ChevronRight,
+Menu,
+Search,
+Plus,
+Edit,
+Trash2,
+LogOut,
+User,
+MoreVertical
+} from 'lucide-react';
+
+// 菜单配置数据
+const menuData = [
+{ id: 'dashboard', name: '首页看板', icon: LayoutDashboard },
+{
+id: 'system', name: '系统管理', icon: Settings,
+children: [
+{ id: 'sys_user', name: '用户管理' },
+{ id: 'sys_role', name: '角色管理' },
+{ id: 'sys_menu', name: '菜单管理' }
+]
+},
+{
+id: 'student', name: '学生管理', icon: Users,
+children: [
+{ id: 'student_list', name: '学生列表' },
+{ id: 'student_info', name: '学籍信息' }
+]
+},
+{
+id: 'teacher', name: '教师管理', icon: UserCheck,
+children: [
+{ id: 'teacher_list', name: '教师列表' }
+]
+},
+{
+id: 'class', name: '班级管理', icon: Users,
+children: [
+{ id: 'class_list', name: '班级列表' }
+]
+},
+{
+id: 'course', name: '课程管理', icon: BookOpen,
+children: [
+{ id: 'course_list', name: '课程列表' },
+{ id: 'course_select', name: '选课管理' }
+]
+},
+{
+id: 'score', name: '成绩管理', icon: GraduationCap,
+children: [
+{ id: 'score_input', name: '成绩录入' },
+{ id: 'score_query', name: '成绩查询' }
+]
+},
+{
+id: 'attendance', name: '考勤管理', icon: Clock,
+children: [
+{ id: 'attend_record', name: '考勤登记' },
+{ id: 'attend_stat', name: '考勤统计' }
+]
+},
+{
+id: 'leave', name: '请假管理', icon: Calendar,
+children: [
+{ id: 'leave_apply', name: '请假申请' },
+{ id: 'leave_audit', name: '请假审核' }
+]
+},
+{
+id: 'notice', name: '通知公告', icon: Bell,
+children: [
+{ id: 'notice_list', name: '公告列表' }
+]
+},
+{
+id: 'log', name: '系统日志', icon: FileText,
+children: [
+{ id: 'log_operate', name: '操作日志' }
+]
+}
+];
+
+// 模拟学生数据
+const mockStudents = [
+{ id: 1, studentNo: '20230001', name: '张伟', gender: '男', age: 19, className: '计算机科学1班', phone: '13800138001', status: '在读' },
+{ id: 2, studentNo: '20230002', name: '王芳', gender: '女', age: 20, className: '计算机科学1班', phone: '13800138002', status: '在读' },
+{ id: 3, studentNo: '20230003', name: '李娜', gender: '女', age: 19, className: '软件工程2班', phone: '13800138003', status: '在读' },
+{ id: 4, studentNo: '20230004', name: '赵强', gender: '男', age: 21, className: '软件工程2班', phone: '13800138004', status: '休学' },
+{ id: 5, studentNo: '20230005', name: '陈杰', gender: '男', age: 20, className: '网络安全1班', phone: '13800138005', status: '在读' },
+];
+
+export default function App() {
+const [activeMenu, setActiveMenu] = useState('dashboard');
+const [expandedMenus, setExpandedMenus] = useState(['student']); // 默认展开学生管理
+const [sidebarOpen, setSidebarOpen] = useState(true);
+const [showToast, setShowToast] = useState(false);
+const [toastMsg, setToastMsg] = useState('');
+
+const toggleSubMenu = (menuId) => {
+setExpandedMenus(prev =>
+prev.includes(menuId) ? prev.filter(id => id !== menuId) : [...prev, menuId]
+);
+};
+
+const handleMenuClick = (menu) => {
+if (menu.children) {
+toggleSubMenu(menu.id);
+} else {
+setActiveMenu(menu.id);
+}
+};
+
+const triggerToast = (msg) => {
+setToastMsg(msg);
+setShowToast(true);
+setTimeout(() => setShowToast(false), 2000);
+};
+
+// 渲染面包屑
+const renderBreadcrumb = () => {
+let parent = null;
+let current = null;
+
+for (const menu of menuData) {
+if (menu.id === activeMenu) {
+current = menu;
+break;
+}
+if (menu.children) {
+const child = menu.children.find(c => c.id === activeMenu);
+if (child) {
+parent = menu;
+current = child;
+break;
+}
+}
+}
+
+return (
+<div className="flex items-center text-sm text-gray-500">
+    <span>{parent ? parent.name : '首页'}</span>
+    {parent && <span className="mx-2">/</span>}
+    {parent && <span className="text-gray-900 font-medium">{current?.name}</span>}
+</div>
+);
+};
+
+// 页面组件：首页看板
+const DashboardView = () => (
+<div className="space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 数据卡片 */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p className="text-sm text-gray-500 mb-1">学生总数</p>
+                <h3 className="text-3xl font-bold text-gray-800">2,543</h3>
+            </div>
+            <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                <Users size={24} />
+            </div>
+        </div>
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p className="text-sm text-gray-500 mb-1">教师总数</p>
+                <h3 className="text-3xl font-bold text-gray-800">186</h3>
+            </div>
+            <div className="p-3 bg-green-50 text-green-600 rounded-lg">
+                <UserCheck size={24} />
+            </div>
+        </div>
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p className="text-sm text-gray-500 mb-1">班级总数</p>
+                <h3 className="text-3xl font-bold text-gray-800">64</h3>
+            </div>
+            <div className="p-3 bg-purple-50 text-purple-600 rounded-lg">
+                <LayoutDashboard size={24} />
+            </div>
+        </div>
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <p className="text-sm text-gray-500 mb-1">开设课程</p>
+                <h3 className="text-3xl font-bold text-gray-800">128</h3>
+            </div>
+            <div className="p-3 bg-orange-50 text-orange-600 rounded-lg">
+                <BookOpen size={24} />
+            </div>
+        </div>
+    </div>
+
+    {/* 快捷操作与公告区域 */}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h4 className="text-lg font-semibold text-gray-800 mb-4">快捷操作</h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {['录入成绩', '审批请假', '发布公告', '新增学生'].map((item, idx) => (
+                <button
+                        key={idx}
+                        onClick={() => triggerToast(`点击了：${item}`)}
+                className="flex flex-col items-center justify-center p-4 rounded-lg bg-gray-50 hover:bg-blue-50 hover:text-blue-600 transition-colors border border-gray-100"
+                >
+                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm mb-2">
+                    <Plus size={18} />
+                </div>
+                <span className="text-sm font-medium">{item}</span>
+                </button>
+                ))}
+            </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h4 className="text-lg font-semibold text-gray-800 mb-4 flex justify-between items-center">
+                <span>最新公告</span>
+                <span className="text-xs text-blue-600 cursor-pointer">查看全部</span>
+            </h4>
+            <ul className="space-y-4">
+                <li className="flex gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-red-500 flex-shrink-0"></span>
+                    <div>
+                        <p className="text-sm text-gray-800 font-medium hover:text-blue-600 cursor-pointer">关于2023-2024学年期末考试安排的通知</p>
+                        <p className="text-xs text-gray-500 mt-1">教务处 · 2小时前</p>
+                    </div>
+                </li>
+                <li className="flex gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-blue-500 flex-shrink-0"></span>
+                    <div>
+                        <p className="text-sm text-gray-800 font-medium hover:text-blue-600 cursor-pointer">国庆节放假通知及安全注意事项</p>
+                        <p className="text-xs text-gray-500 mt-1">学校办公室 · 昨天</p>
+                    </div>
+                </li>
+                <li className="flex gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-gray-300 flex-shrink-0"></span>
+                    <div>
+                        <p className="text-sm text-gray-800 font-medium hover:text-blue-600 cursor-pointer">计算机学院关于开展评优评先工作的通知</p>
+                        <p className="text-xs text-gray-500 mt-1">计算机学院 · 3天前</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+);
+
+// 页面组件：通用列表视图原型 (以学生列表为例)
+const DataListView = () => (
+<div className="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col h-full">
+    {/* 搜索与工具栏 */}
+    <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex flex-wrap gap-3 w-full sm:w-auto">
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                        type="text"
+                        placeholder="搜索学号/姓名"
+                        className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64"
+                />
+            </div>
+            <select className="px-4 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">全部班级</option>
+                <option value="1">计算机科学1班</option>
+                <option value="2">软件工程2班</option>
+            </select>
+            <button className="px-4 py-2 bg-blue-50 text-blue-600 rounded-lg text-sm font-medium hover:bg-blue-100 transition-colors">
+                查询
+            </button>
+        </div>
+        <div className="flex gap-2">
+            <button
+                    onClick={() => triggerToast('打开：批量导入弹窗')}
+            className="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+            >
+            批量导入
+            </button>
+            <button
+                    onClick={() => triggerToast('打开：新增学生弹窗')}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
+            >
+            <Plus size={16} /> 新增学生
+            </button>
+        </div>
+    </div>
+
+    {/* 数据表格 */}
+    <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+            <thead>
+            <tr className="bg-gray-50 border-b border-gray-100 text-sm text-gray-600">
+                <th className="px-6 py-4 font-medium">学号</th>
+                <th className="px-6 py-4 font-medium">姓名</th>
+                <th className="px-6 py-4 font-medium">性别</th>
+                <th className="px-6 py-4 font-medium">年龄</th>
+                <th className="px-6 py-4 font-medium">所在班级</th>
+                <th className="px-6 py-4 font-medium">手机号</th>
+                <th className="px-6 py-4 font-medium">状态</th>
+                <th className="px-6 py-4 font-medium text-right">操作</th>
+            </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+            {mockStudents.map((student) => (
+            <tr key={student.id} className="hover:bg-gray-50 transition-colors">
+                <td className="px-6 py-4 text-sm text-gray-800 font-medium">{student.studentNo}</td>
+                <td className="px-6 py-4 text-sm text-gray-800">{student.name}</td>
+                <td className="px-6 py-4 text-sm text-gray-600">{student.gender}</td>
+                <td className="px-6 py-4 text-sm text-gray-600">{student.age}</td>
+                <td className="px-6 py-4 text-sm text-gray-600">{student.className}</td>
+                <td className="px-6 py-4 text-sm text-gray-600">{student.phone}</td>
+                <td className="px-6 py-4 text-sm">
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                        student.status === '在读' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                    {student.status}
+                    </span>
+                </td>
+                <td className="px-6 py-4 text-sm text-right">
+                    <div className="flex items-center justify-end gap-3">
+                        <button
+                                onClick={() => triggerToast(`编辑学生：${student.name}`)}
+                        className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                        >
+                        <Edit size={14} /> 编辑
+                        </button>
+                        <button
+                                onClick={() => triggerToast(`删除学生：${student.name}`)}
+                        className="text-red-600 hover:text-red-800 flex items-center gap-1"
+                        >
+                        <Trash2 size={14} /> 删除
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            ))}
+            </tbody>
+        </table>
+    </div>
+
+    {/* 分页器 */}
+    <div className="p-4 border-t border-gray-100 flex items-center justify-between text-sm text-gray-600 mt-auto">
+        <div>共 2,543 条记录 第 1 / 255 页</div>
+        <div className="flex gap-1">
+            <button className="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50 disabled:opacity-50" disabled>上一页</button>
+            <button className="px-3 py-1 bg-blue-600 text-white rounded">1</button>
+            <button className="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50">2</button>
+            <button className="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50">3</button>
+            <span className="px-2 py-1">...</span>
+            <button className="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50">下一页</button>
+        </div>
+    </div>
+</div>
+);
+
+// 页面组件：占位视图
+const PlaceholderView = () => (
+<div className="flex flex-col items-center justify-center h-full min-h-[400px] bg-white rounded-xl shadow-sm border border-gray-100">
+    <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4 text-gray-300">
+        <Settings size={48} />
+    </div>
+    <h3 className="text-lg font-medium text-gray-800 mb-2">原型开发中</h3>
+    <p className="text-gray-500 text-sm">此模块的详细页面原型正在构建中，界面结构将与【学生列表】保持类似的标准规范。</p>
+</div>
+);
+
+// 渲染主体内容
+const renderContent = () => {
+switch (activeMenu) {
+case 'dashboard': return <DashboardView />;
+case 'student_list': return <DataListView />;
+default: return <PlaceholderView />;
+}
+};
+
+return (
+<div className="flex h-screen bg-gray-50 font-sans overflow-hidden">
+
+    {/* Toast 提示框 */}
+    {showToast && (
+    <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-bounce">
+        <span className="w-2 h-2 rounded-full bg-green-400"></span>
+        {toastMsg}
+    </div>
+    )}
+
+    {/* 左侧边栏 */}
+    <aside className={`bg-slate-900 text-white transition-all duration-300 flex flex-col ${sidebarOpen ? 'w-64' : 'w-20'}`}>
+    {/* Logo */}
+    <div className="h-16 flex items-center justify-center border-b border-slate-800 px-4">
+        <div className="flex items-center gap-3 w-full">
+            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                <GraduationCap size={20} className="text-white" />
+            </div>
+            {sidebarOpen && <span className="font-bold text-lg whitespace-nowrap overflow-hidden">智校管系统</span>}
+        </div>
+    </div>
+
+    {/* 菜单列表 */}
+    <div className="flex-1 overflow-y-auto py-4 custom-scrollbar">
+        <ul className="space-y-1 px-3">
+            {menuData.map((menu) => (
+            <li key={menu.id}>
+                <div
+                        onClick={() => handleMenuClick(menu)}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
+                (!menu.children && activeMenu === menu.id) || (menu.children && expandedMenus.includes(menu.id))
+                ? 'bg-blue-600/10 text-blue-400'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+                >
+                <div className="flex items-center gap-3">
+                    <menu.icon size={18} />
+                    {sidebarOpen && <span className="text-sm font-medium">{menu.name}</span>}
+                </div>
+                {sidebarOpen && menu.children && (
+                expandedMenus.includes(menu.id) ? <ChevronDown size={16} /> : <ChevronRight size={16} />
+                )}
+    </div>
+
+    {/* 子菜单 */}
+    {sidebarOpen && menu.children && expandedMenus.includes(menu.id) && (
+    <ul className="mt-1 space-y-1 pl-9 pr-2">
+        {menu.children.map(child => (
+        <li key={child.id}>
+            <div
+                    onClick={() => handleMenuClick(child)}
+            className={`px-3 py-2 rounded-md cursor-pointer text-sm transition-colors flex items-center gap-2 ${
+            activeMenu === child.id
+            ? 'bg-blue-600 text-white'
+            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+            }`}
+            >
+            {activeMenu === child.id && <div className="w-1.5 h-1.5 rounded-full bg-white"></div>}
+            {child.name}
+</div>
+</li>
+))}
+</ul>
+)}
+</li>
+))}
+</ul>
+</div>
+</aside>
+
+{/* 右侧内容区 */}
+<main className="flex-1 flex flex-col min-w-0">
+    {/* 顶部导航 */}
+    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 flex-shrink-0 z-10">
+        <div className="flex items-center gap-4">
+            <button
+                    onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="text-gray-500 hover:text-blue-600 focus:outline-none"
+            >
+            <Menu size={20} />
+            </button>
+            {renderBreadcrumb()}
+        </div>
+
+        <div className="flex items-center gap-6">
+            {/* 通知图标 */}
+            <div className="relative cursor-pointer text-gray-500 hover:text-blue-600">
+                <Bell size={20} />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+            </div>
+
+            {/* 用户头像下拉 */}
+            <div className="flex items-center gap-3 cursor-pointer pl-4 border-l border-gray-200">
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                    <User size={16} />
+                </div>
+                <div className="hidden md:block">
+                    <p className="text-sm font-medium text-gray-700 leading-none mb-1">系统管理员</p>
+                    <p className="text-xs text-gray-500 leading-none">admin</p>
+                </div>
+                <ChevronDown size={14} className="text-gray-400" />
+            </div>
+        </div>
+    </header>
+
+    {/* 内容主体 */}
+    <div className="flex-1 p-6 overflow-y-auto">
+        {/* 这里是根据左侧菜单动态渲染的内容区域 */}
+        {renderContent()}
+    </div>
+</main>
+
+<style dangerouslySetInnerHTML={{__html: `
+       .custom-scrollbar::-webkit-scrollbar {
+       width: 4px;
+       }
+       .custom-scrollbar::-webkit-scrollbar-track {
+       background: transparent;
+       }
+       .custom-scrollbar::-webkit-scrollbar-thumb {
+       background: #334155;
+       border-radius: 4px;
+       }
+       .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+       background: #475569;
+       }
+       `}} />
+</div>
+);
+}

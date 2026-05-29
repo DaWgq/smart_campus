@@ -1,0 +1,62 @@
+# --- Java / Maven (backend) ---
+target/
+*.class
+*.jar
+*.war
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# --- Node.js (frontend / miniprogram) ---
+miniprogram/node_modules/
+dist/
+*.tsbuildinfo
+
+# --- IDE / Editor ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.sw?
+*.swo
+*~
+.hbuilderx
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# --- Environment ---
+.env
+.env.local
+.env.*.local
+*.local
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Dependency directories ---
+jspm_packages/
+
+# --- Misc ---
+*.cache
+*.pid
+*.seed
+*.pid.lock
+# Node.js
+node_modules/
+**/node_modules/
+frontend/node_modules/
+miniprogram/node_modules/
+
+# build
+dist/
+**/dist/
+frontend/dist/
+miniprogram/dist/
